@@ -1,0 +1,14 @@
+name: rag_answer
+version: v1
+owner: platform-team
+description: User-turn template that injects retrieved context and the question.
+input_variables: [context, question]
+changelog:
+  - "v1: initial version"
+template: |
+  Context:
+  {context}
+
+  Question: {question}
+
+  Answer concisely and cite sources like [1].

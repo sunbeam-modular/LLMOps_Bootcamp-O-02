@@ -1,0 +1,9 @@
+# Day 12: a small image for running evaluations in a container.
+# It holds the dependencies only. The repo is mounted at /work by docker-compose.eval.yml,
+# so editing eval/golden_dataset.json or the tests needs no rebuild.
+#   docker compose -f docker-compose.yml -f docker-compose.eval.yml build evals
+FROM python:3.11-slim
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /work
+COPY requirements.txt .
+RUN pip install -r requirements.txt deepeval mlflow-skinny

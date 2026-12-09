@@ -1,0 +1,12 @@
+[
+  {
+    "id": "q01",
+    "question": "What is a Docker image?",
+    "expected_source": "docker_basics.md",
+    "expected_keywords": [
+      "read-only",
+      "template"
+    ],
+    "reference": "A Docker image is a read-only template containing an application and what it needs to run."
+  }
+]
