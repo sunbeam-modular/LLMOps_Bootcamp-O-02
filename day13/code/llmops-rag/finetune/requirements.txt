@@ -1,0 +1,8 @@
+torch
+transformers>=4.45
+datasets>=2.20
+peft>=0.12
+trl>=0.12
+accelerate>=0.34
+bitsandbytes>=0.43   # QLoRA, Linux + CUDA only
+mlflow>=2.14

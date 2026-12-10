@@ -1,0 +1,29 @@
+# Day 5: LiteLLM gateway configuration.
+# The app only knows the aliases on the left (chat-default, embed-default). Providers can change freely.
+
+model_list:
+  - model_name: chat-default
+    litellm_params:
+      model: openai/gpt-4o-mini
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: embed-default
+    litellm_params:
+      model: openai/text-embedding-3-small
+      api_key: os.environ/OPENAI_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  timeout: 60
+
+litellm_settings:
+  cache: true
+  cache_params:
+    type: local
+    ttl: 3600
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL

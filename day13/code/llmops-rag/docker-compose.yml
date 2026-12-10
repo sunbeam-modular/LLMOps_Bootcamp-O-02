@@ -1,0 +1,96 @@
+# Day 4: the local stack. App + Qdrant + Langfuse (and its Postgres), started with one command.
+#   cp .env.example .env && docker compose up -d --build
+# Langfuse UI: http://localhost:3000 (create an account, a project, then paste its keys into .env)
+
+name: llmops
+
+services:
+  app:
+    build: .
+    image: llmops-rag:0.1.0
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image has no curl; bash /dev/tcp is enough to know the port is open
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && head -n1 <&3 | grep -q 200'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:sk-abcd-121212}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DATABASE_URL: postgresql://litellm:litellm@litellm-db:5432/litellm
+      STORE_MODEL_IN_DB: "False"
+    depends_on:
+      litellm-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  litellm-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: litellm
+      POSTGRES_DB: litellm
+    volumes:
+      - litellm_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  evals:
+    profiles: ["eval"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.eval
+    image: llmops-rag-eval:0.1.0
+    working_dir: /work
+    volumes:
+      - .:/work
+    user: "${EVAL_UID:-1000}:${EVAL_GID:-1000}"
+    env_file: .env
+    depends_on:
+      litellm:
+        condition: service_started
+    command: ["deepeval", "test", "run", "eval/test_deepeval_rag.py"]
+
+volumes:
+  litellm_db:
+  qdrant_data:
