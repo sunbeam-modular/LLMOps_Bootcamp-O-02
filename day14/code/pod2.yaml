@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod2
+  labels:
+    type: httpd
+spec:
+  containers:
+  - name: container1
+    image: httpd
+    ports:
+    - containerPort: 80
+      protocol: TCP
+    resources:
+      requests: {cpu: 250m, memory: 50Mi}
+      limits: {cpu: 500m, memory: 100Mi}
