@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mycm
+data:
+  LLM_MODEL: "chat-default"
+  BASE_URL: "http://base-url.com"
+  USE_FAKE_MODEL: "true"

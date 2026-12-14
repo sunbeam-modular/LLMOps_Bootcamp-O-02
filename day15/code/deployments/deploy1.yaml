@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-deployment
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: container1
+        image: nginx
+        ports:
+        - containerPort: 80
+          protocol: TCP
+        resources:
+          requests: {cpu: 250m, memory: 32Mi}
+          limits: {cpu: 1, memory: 50Mi}
