@@ -1,0 +1,28 @@
+# Pod with all three probes. nginx answers / on port 80.
+#   startupProbe: gives slow apps time; liveness/readiness wait until it passes.
+#   livenessProbe: failing -> container restarted.  readinessProbe: failing -> removed from Service endpoints.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probes-pod
+  namespace: objects-demo
+  labels:
+    app: probes-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      ports:
+        - {name: http, containerPort: 80}
+      startupProbe:
+        httpGet: {path: /, port: http}
+        failureThreshold: 30
+        periodSeconds: 2
+      livenessProbe:
+        httpGet: {path: /, port: http}
+        periodSeconds: 10
+        failureThreshold: 3
+      readinessProbe:
+        httpGet: {path: /, port: http}
+        periodSeconds: 5
+      # Break it on purpose: change path to /nope and apply a new Pod to see 0/1 READY.

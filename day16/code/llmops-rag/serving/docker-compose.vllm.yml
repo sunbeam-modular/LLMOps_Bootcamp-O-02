@@ -1,0 +1,30 @@
+# Day 8 overlay: self-hosted vLLM behind the gateway (needs an NVIDIA GPU and the NVIDIA container toolkit).
+#   docker compose -f docker-compose.yml -f docker-compose.gateway.yml -f serving/docker-compose.vllm.yml up -d
+# Then change the fallback in litellm/config.yaml to api_base: http://vllm:8000/v1
+
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command:
+      - --model=Qwen/Qwen2.5-0.5B-Instruct
+      - --served-model-name=llm
+      - --max-model-len=4096
+      - --gpu-memory-utilization=0.85
+    ports:
+      - "8001:8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  hf_cache:

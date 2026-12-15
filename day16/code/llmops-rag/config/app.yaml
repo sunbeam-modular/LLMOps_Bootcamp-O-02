@@ -1,0 +1,19 @@
+# Tunables that are safe to commit. Secrets and URLs come from environment variables (.env).
+prompt_versions:
+  system: v1
+  rag_answer: v1
+
+llm:
+  temperature: 0.1
+  max_tokens: 400
+
+retrieval:
+  top_k: 4
+  chunk_size: 500        # characters
+  chunk_overlap: 80
+  min_score: 0.0         # drop hits below this similarity (0 disables)
+
+guardrails:
+  block_prompt_injection: true
+  redact_pii_in_output: true
+  max_question_chars: 2000

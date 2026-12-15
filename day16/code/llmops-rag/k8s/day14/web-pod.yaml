@@ -1,0 +1,16 @@
+# Day 14: a single bare Pod running nginx. Delete it and it is gone for good (no controller owns it).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-pod
+  labels:
+    app: web-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.26
+      ports:
+        - containerPort: 80
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {cpu: 200m, memory: 128Mi}

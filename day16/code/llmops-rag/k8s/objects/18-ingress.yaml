@@ -1,0 +1,25 @@
+# Ingress: HTTP routing rules. Needs an ingress controller installed (the kind manifest from Day 15),
+# and a kind cluster created with the ingress-ready label + host ports 80/443 (k8s/kind-config.yaml).
+#   curl http://demo.localtest.me/        -> nginx (web)
+#   curl http://demo.localtest.me/apache  -> httpd (apache)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo
+  namespace: objects-demo
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: demo.localtest.me
+      http:
+        paths:
+          - path: /apache(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service: {name: apache, port: {number: 80}}
+          - path: /()(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service: {name: web, port: {number: 80}}

@@ -1,0 +1,41 @@
+# Scheduling controls: nodeSelector, anti-affinity (spread Pods over nodes) and topology spread.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread
+  namespace: objects-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: spread
+  template:
+    metadata:
+      labels:
+        app: spread
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: spread
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: spread
+      # nodeSelector:               # uncomment after: kubectl label node <name> disk=ssd
+      #   disk: ssd
+      # tolerations:                # to run on a tainted node (kubectl taint nodes <name> gpu=true:NoSchedule)
+      #   - {key: gpu, operator: Equal, value: "true", effect: NoSchedule}
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}

@@ -1,0 +1,19 @@
+# PriorityClass: under pressure, higher-priority Pods are scheduled first and may evict lower ones.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: demo-high
+value: 100000
+globalDefault: false
+description: "Demo: for important Pods"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: important-pod
+  namespace: objects-demo
+spec:
+  priorityClassName: demo-high
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine

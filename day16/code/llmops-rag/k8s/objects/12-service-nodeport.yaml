@@ -1,0 +1,15 @@
+# Service (NodePort): also opens a port (30000-32767) on every node.
+# On kind this port is NOT reachable from your laptop unless you map it in the kind config; use port-forward.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport
+  namespace: objects-demo
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: http
+      nodePort: 30080

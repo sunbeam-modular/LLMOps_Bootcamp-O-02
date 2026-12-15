@@ -1,0 +1,42 @@
+# Day 12: run the evaluation and DeepEval tests inside the Compose network.
+#   docker compose -f docker-compose.yml -f docker-compose.eval.yml run --rm evals
+#   export COMPOSE_FILE=docker-compose.yml:docker-compose.eval.yml   (then: docker compose run --rm evals)
+# Needs the gateway (litellm) up, and OPENAI_API_KEY / LITELLM_MASTER_KEY in .env.
+# Qdrant runs in memory inside the evals container, so it never touches the app's "docs" collection.
+# To test against the real Qdrant container instead: run --rm -e QDRANT_URL=http://qdrant:6333 evals
+
+services:
+  evals:
+    profiles: ["eval"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.eval
+    image: llmops-rag-eval:0.1.0
+    working_dir: /work
+    volumes:
+      - .:/work
+    user: "${EVAL_UID:-1000}:${EVAL_GID:-1000}"
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach MLflow running on the host (Day 6)
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /work
+      # the app under test: real models through the gateway
+      USE_FAKE_MODELS: "false"
+      QDRANT_URL: ":memory:"
+      LLM_BASE_URL: http://litellm:4000/v1
+      LLM_API_KEY: ${LITELLM_MASTER_KEY:-sk-change-me}
+      LLM_MODEL: chat-default
+      EMBEDDING_MODEL: embed-default
+      # the judge DeepEval uses: also through the gateway
+      USE_LOCAL_MODEL: "true"
+      LOCAL_MODEL_NAME: ${JUDGE_MODEL:-chat-default}
+      LOCAL_MODEL_BASE_URL: http://litellm:4000/v1
+      LOCAL_MODEL_API_KEY: ${LITELLM_MASTER_KEY:-sk-change-me}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://host.docker.internal:5000}
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+    depends_on:
+      litellm:
+        condition: service_started
+    command: ["deepeval", "test", "run", "eval/test_deepeval_rag.py"]

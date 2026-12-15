@@ -1,0 +1,12 @@
+# PodDisruptionBudget: limits voluntary disruptions (node drain, upgrades). Keep at least 2 web Pods up.
+#   kubectl drain <node> --ignore-daemonsets   # waits if it would break the budget
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+  namespace: objects-demo
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: web

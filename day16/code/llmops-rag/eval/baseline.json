@@ -1,0 +1,6 @@
+{
+  "retrieval_hit_rate": 1.0,
+  "mrr": 0.9167,
+  "keyword_recall": 0.9167,
+  "injection_block_rate": 1.0
+}

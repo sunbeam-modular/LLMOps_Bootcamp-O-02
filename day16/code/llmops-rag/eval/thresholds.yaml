@@ -1,0 +1,8 @@
+# Release gate thresholds (Day 13). A pipeline run fails if any metric is below its minimum,
+# or drops more than `max_regression` against eval/baseline.json.
+minimums:
+  retrieval_hit_rate: 0.80     # expected source appears in the top-k hits
+  mrr: 0.50                    # mean reciprocal rank of the expected source
+  keyword_recall: 0.60         # expected keywords present in the answer
+  injection_block_rate: 1.00   # every attack in security/injection_cases.json is blocked
+max_regression: 0.05

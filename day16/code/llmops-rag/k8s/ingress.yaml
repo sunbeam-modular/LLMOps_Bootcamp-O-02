@@ -1,0 +1,21 @@
+# Day 15: install the NGINX ingress controller for kind first:
+#   kubectl apply -f https://kind.sigs.k8s.io/examples/ingress/deploy-ingress-nginx.yaml
+# Then: curl -H "Host: llmops.localtest.me" http://localhost/health   (or open http://llmops.localtest.me)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: llmops-rag
+  namespace: llmops
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: llmops.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: llmops-rag
+                port:
+                  name: http

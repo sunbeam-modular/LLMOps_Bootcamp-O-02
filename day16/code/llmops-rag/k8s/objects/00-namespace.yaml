@@ -1,0 +1,7 @@
+# Namespace: a named box that groups objects. Everything below lives in it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: objects-demo
+  labels:
+    purpose: demo

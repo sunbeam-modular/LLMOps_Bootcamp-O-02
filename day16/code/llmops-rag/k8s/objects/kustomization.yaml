@@ -1,0 +1,12 @@
+# Apply the core demo set in one command:  kubectl apply -k k8s/objects/
+# (Others, such as the Ingress, HPA, NetworkPolicy and StatefulSet, need extras: apply them one by one.)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 00-namespace.yaml
+  - 08-deployment-nginx.yaml
+  - 09-deployment-httpd.yaml
+  - 10-service-clusterip.yaml
+  - 11-service-apache.yaml
+  - 14-configmap.yaml
+  - 15-secret.yaml

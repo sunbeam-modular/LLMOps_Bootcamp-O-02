@@ -1,0 +1,13 @@
+# Day 15-16: kubectl apply -k k8s/
+# secret.example.yaml is deliberately NOT listed: create the real Secret with kubectl (see that file).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: llmops
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - qdrant.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml

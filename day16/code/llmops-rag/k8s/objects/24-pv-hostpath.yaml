@@ -1,0 +1,26 @@
+# PersistentVolume (admin-created) bound by a claim. hostPath is for single-node demos only.
+# On a 3-node kind cluster the path exists on whichever node the Pod lands on, so prefer the PVC demo above.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: demo-pv
+spec:
+  capacity:
+    storage: 100Mi
+  accessModes: ["ReadWriteOnce"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /tmp/demo-pv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-pv-claim
+  namespace: objects-demo
+spec:
+  storageClassName: manual
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 50Mi

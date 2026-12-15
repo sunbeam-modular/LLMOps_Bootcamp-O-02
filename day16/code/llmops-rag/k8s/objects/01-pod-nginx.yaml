@@ -1,0 +1,17 @@
+# Pod: the smallest unit. One nginx container. Nothing recreates it if deleted.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  namespace: objects-demo
+  labels:
+    app: nginx-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {cpu: 200m, memory: 64Mi}

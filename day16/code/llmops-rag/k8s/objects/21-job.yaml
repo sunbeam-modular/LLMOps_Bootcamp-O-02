@@ -1,0 +1,19 @@
+# Job: run to completion. Retries on failure up to backoffLimit.
+#   kubectl -n objects-demo get jobs,pods ; kubectl -n objects-demo logs job/pi-like
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi-like
+  namespace: objects-demo
+spec:
+  completions: 3                # run 3 successful Pods...
+  parallelism: 2                # ...two at a time
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300  # auto-clean after 5 minutes
+  template:
+    spec:
+      restartPolicy: Never      # Jobs need Never or OnFailure
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["/bin/sh", "-c", "echo working on $(hostname); sleep 5; echo finished"]

@@ -1,0 +1,65 @@
+# Days 14-16: the app as a Deployment with probes, resource limits and a hardened security context.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llmops-rag
+  namespace: llmops
+  labels:
+    app: llmops-rag
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: llmops-rag
+  template:
+    metadata:
+      labels:
+        app: llmops-rag
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /metrics/
+        prometheus.io/port: "8000"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001     # numeric: runAsNonRoot cannot verify a user name (matches the Dockerfile)
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: llmops-rag:0.1.0
+          imagePullPolicy: IfNotPresent   # kind load docker-image llmops-rag:0.1.0 --name llmops
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: llmops-rag-config
+            - secretRef:
+                name: llmops-rag-secrets
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 3
+            failureThreshold: 20
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

@@ -1,0 +1,30 @@
+# PersistentVolumeClaim: a request for storage. On kind the default StorageClass (standard) creates the volume.
+# The Pod writes a file; delete and recreate the Pod and the file is still there.
+#   kubectl -n objects-demo exec pvc-pod -- cat /data/hello.txt
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-pvc
+  namespace: objects-demo
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pvc-pod
+  namespace: objects-demo
+spec:
+  containers:
+    - name: busybox
+      image: busybox:1.36
+      command: ["/bin/sh", "-c", "echo persisted at $(date) >> /data/hello.txt; sleep 3600"]
+      volumeMounts:
+        - {name: data, mountPath: /data}
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: demo-pvc

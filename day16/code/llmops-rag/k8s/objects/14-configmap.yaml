@@ -1,0 +1,12 @@
+# ConfigMap: non-secret settings. Used as env vars and as files in the next two demos.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: objects-demo
+data:
+  APP_MODE: "demo"
+  GREETING: "Hello from a ConfigMap"
+  index.html: |
+    <h1>This page comes from a ConfigMap</h1>
+    <p>Edit the ConfigMap, wait about a minute, and the file in the Pod changes (env vars do not).</p>

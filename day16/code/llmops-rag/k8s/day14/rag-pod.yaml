@@ -1,0 +1,25 @@
+# Day 14: a single bare Pod running our app image. Delete it and it is gone for good (no controller).
+# Image must be loaded into kind first:  kind load docker-image llmops-rag:0.1.0 --name llmops
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rag-pod
+  labels:
+    app: rag-pod
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001            # the image uses a named user ("app"); Kubernetes needs a numeric UID to verify non-root
+  containers:
+    - name: app
+      image: llmops-rag:0.1.0
+      imagePullPolicy: IfNotPresent
+      ports:
+        - name: http
+          containerPort: 8000
+      env:
+        - {name: USE_FAKE_MODELS, value: "true"}      # no gateway or API key needed for Day 14
+        - {name: QDRANT_URL, value: ":memory:"}       # index lives inside this Pod (see Day 16 for why that is a problem)
+      resources:
+        requests: {cpu: 100m, memory: 128Mi}
+        limits: {cpu: 500m, memory: 512Mi}

@@ -1,0 +1,32 @@
+# RBAC: a ServiceAccount, a Role that may only read Pods, and a RoleBinding that joins them.
+#   kubectl auth can-i list pods   -n objects-demo --as=system:serviceaccount:objects-demo:pod-reader   # yes
+#   kubectl auth can-i delete pods -n objects-demo --as=system:serviceaccount:objects-demo:pod-reader   # no
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pod-reader
+  namespace: objects-demo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: objects-demo
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pod-reader
+  namespace: objects-demo
+subjects:
+  - kind: ServiceAccount
+    name: pod-reader
+    namespace: objects-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader

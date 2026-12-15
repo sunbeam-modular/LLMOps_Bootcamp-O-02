@@ -1,0 +1,17 @@
+# Pod running a command (not a server). Shows command/args, env, and restartPolicy.
+#   kubectl -n objects-demo logs busybox-hello
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox-hello
+  namespace: objects-demo
+spec:
+  restartPolicy: Never          # run once; Always (default) would restart it forever
+  containers:
+    - name: hello
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args: ["echo Hello from $(MY_NAME); date; sleep 5; echo done"]
+      env:
+        - name: MY_NAME
+          value: "busybox"

@@ -1,0 +1,27 @@
+# Hardened Pod: non-root numeric user, read-only root filesystem, no privilege escalation, all caps dropped.
+# Uses the unprivileged nginx image (listens on 8080, can run as non-root).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secure-pod
+  namespace: objects-demo
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101              # numeric id: runAsNonRoot cannot verify a user name
+    runAsGroup: 101
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: nginx
+      image: nginxinc/nginx-unprivileged:1.27-alpine
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: {drop: ["ALL"]}
+      volumeMounts:               # nginx needs writable temp dirs when the root FS is read-only
+        - {name: tmp, mountPath: /tmp}
+  volumes:
+    - name: tmp
+      emptyDir: {}

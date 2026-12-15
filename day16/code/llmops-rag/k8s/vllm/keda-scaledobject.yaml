@@ -1,0 +1,20 @@
+# Day 17: autoscale vLLM with KEDA on a Prometheus metric (running + waiting requests).
+# Requires KEDA installed (helm install keda kedacore/keda -n keda --create-namespace)
+# and Prometheus scraping vLLM's /metrics endpoint.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: vllm
+  namespace: llmops
+spec:
+  scaleTargetRef:
+    name: vllm
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  cooldownPeriod: 300
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc.cluster.local:9090
+        query: sum(vllm:num_requests_running{namespace="llmops"}) + sum(vllm:num_requests_waiting{namespace="llmops"})
+        threshold: "8"

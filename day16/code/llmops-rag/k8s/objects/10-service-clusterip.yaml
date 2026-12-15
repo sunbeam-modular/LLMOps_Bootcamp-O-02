@@ -1,0 +1,16 @@
+# Service (ClusterIP, the default): a stable name and virtual IP inside the cluster.
+# Test from inside:  kubectl -n objects-demo run t --rm -it --restart=Never --image=busybox:1.36 -- wget -qO- http://web
+# Test from your laptop:  kubectl -n objects-demo port-forward svc/web 8080:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: objects-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: web                    # must match the Pod labels, or the endpoints stay empty
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
