@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc
+spec:
+  # how this claim will be used
+  # must match with PV
+  accessModes:
+  - ReadWriteOnce
+
+  # how much storage is required
+  resources:
+    requests:
+      storage: 5Gi
+
+  # must match with PV
+  storageClassName: manual
+
