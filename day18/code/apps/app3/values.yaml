@@ -1,0 +1,25 @@
+replicaCount: 3
+
+image:
+  repository: nginx
+  tag: alpine
+
+sidecarImage:
+  repostiory: mongo
+  tag: latest
+
+ports:
+  port: 80
+  protocol: TCP
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 30Mi
+  limits:
+    cpu: 200m
+    memory: 50Mi
+
+service:
+  type: ClusterIP
+

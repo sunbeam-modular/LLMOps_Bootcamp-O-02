@@ -1,0 +1,2 @@
+Release {{ .Release.Name }} installed successfully.
+Please try kubectl get all to confirm the resources.

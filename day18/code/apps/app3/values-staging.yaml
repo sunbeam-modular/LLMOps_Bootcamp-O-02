@@ -1,0 +1,21 @@
+replicaCount: 5
+
+image:
+  repository: nginx
+  tag: alpine
+
+ports:
+  port: 80
+  protocol: TCP
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 50Mi
+  limits:
+    cpu: 400m
+    memory: 100Mi
+
+service:
+  type: ClusterIP
+
