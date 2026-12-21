@@ -1,0 +1,17 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: llm
+  annotations:
+    serving.kserve.io/deploymentMode: RawDeployment
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 2
+    model:
+      modelFormat: 
+        name: huggingface
+      args:
+        - --model_name=llm
+        - --model_id=Qwen/Qwen2.5-0.5B-Instruct
+        - --max_model_len=4096

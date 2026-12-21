@@ -1,0 +1,11 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  predictor:
+    serviceAccountName: sa-s3
+    model:
+      modelFormat:
+        name: sklearn
+      storageUri: "s3://sunbeam-test/"
