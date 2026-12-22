@@ -1,0 +1,17 @@
+apiVersion: "serving.kserve.io/v1beta1"
+kind: "InferenceService"
+metadata:
+  name: "iris"
+spec:
+  predictor:
+    canaryTrafficPercent: 30
+    containers:
+      - name: kserve-container
+        image: iris:v1
+        imagePullPolicy: Never
+        env:
+          - name: MODEL_VERSION
+            value: "v2"
+        ports:
+          - containerPort: 8080
+            protocol: TCP
